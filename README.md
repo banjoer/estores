@@ -10,6 +10,10 @@ partir do telemóvel. Protótipos em HTML puro, dark mode, mobile-first.
 | **A** | Painel direto | [`a-painel.html`](a-painel.html) | Um estore de cada vez, posições exatas, tudo à vista |
 | **B** | Casa por intenções | [`b-rotinas.html`](b-rotinas.html) | Cenas, todos ao mesmo tempo, automações e estado agregado |
 
+| Painel (A) | Casa (B) |
+|---|---|
+| ![Painel](screens/a.png) | ![Casa](screens/b.png) |
+
 Abre [`index.html`](index.html) para a comparação lado a lado com previews.
 
 ## Como ver
