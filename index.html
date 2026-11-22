@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>Estores — duas direções de UX</title>
+<style>
+  :root{
+    --bg:#08090c; --card:#12141a; --line:#242832; --text:#f1f3f7; --muted:#98a1af; --dim:#69727f;
+    --amber:#f3b45c; --teal:#74dcc4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+    radial-gradient(900px 520px at 50% -10%,rgba(243,180,92,.09),transparent 62%),
+    radial-gradient(700px 500px at 100% 40%,rgba(116,220,196,.05),transparent 70%),
+    var(--bg);
+    color:var(--text);font-family:ui-sans-serif,-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;line-height:1.4;min-height:100vh}
+  .wrap{max-width:1040px;margin:0 auto;padding:44px 20px 60px}
+  .eyebrow{margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:8px 0 0;font-size:clamp(34px,6vw,52px);line-height:1.02;letter-spacing:-.045em;font-weight:700}
+  .lede{margin:16px 0 0;max-width:62ch;color:var(--muted);font-size:16px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .pill{padding:5px 11px;border:1px solid var(--line);border-radius:999px;font-size:11.5px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:34px}
+  .option{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px}
+  .tag{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .tag b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:rgba(243,180,92,.16);color:var(--amber);font-size:11px;letter-spacing:0}
+  .tag.b b{background:rgba(116,220,196,.13);color:var(--teal)}
+  .option h2{margin:0;font-size:23px;letter-spacing:-.03em}
+  .option p{margin:0;color:var(--muted);font-size:13.5px}
+  .option ul{margin:0;padding:0 0 0 18px;color:var(--muted);font-size:13px}
+  .option li{margin:4px 0}
+  .option li strong{color:var(--text);font-weight:600}
+  .preview{position:relative;width:100%;height:330px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0a0b0f}
+  .preview iframe{position:absolute;top:0;left:50%;width:430px;height:900px;border:0;transform:translateX(-50%) scale(.36);transform-origin:top center;pointer-events:none}
+  .preview .hint{position:absolute;left:10px;bottom:10px;padding:5px 9px;border-radius:999px;background:rgba(8,9,12,.78);border:1px solid var(--line);font-size:10.5px;color:var(--muted);backdrop-filter:blur(8px)}
+  .cta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:4px}
+  .cta a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--text);color:#0c0d11;text-decoration:none;font-size:13.5px;font-weight:650}
+  .cta a.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
+  .note{margin-top:34px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.02);color:var(--muted);font-size:13px}
+  .note strong{color:var(--text)}
+  .note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#9fb0c6}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;color:var(--dim);font-size:11.5px}
+  footer a{color:var(--muted);text-decoration:none}
+  @media (max-width:520px){
+    .wrap{padding:30px 14px 44px}
+    .preview{height:300px}
+    .preview iframe{transform:translateX(-50%) scale(.33)}
+    .cta{flex-direction:column;align-items:stretch}
+    .cta a{justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Software Factory · UX spike</p>
+    <h1>Estores,<br>duas direções.</h1>
+    <p class="lede">9 estores, 5 divisões, telemóvel na mão, dark mode. Duas arquiteturas de interação distintas — não duas skins. Ambas simulam os comandos que depois mapeiam para Shelly JSON-RPC.</p>
+    <div class="meta">
+      <span class="pill">9 estores · 5 divisões</span>
+      <span class="pill">Dark mode</span>
+      <span class="pill">Mobile-first</span>
+      <span class="pill">HTML puro</span>
+      <span class="pill">Comandos simulados</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <article class="option">
+      <span class="tag"><b>A</b> Controlo direto</span>
+      <h2>Painel</h2>
+      <p>Tudo à vista. O ecrã é um painel de controlo: master da casa, sliders por estore e ações imediatas. Otimizado para “quero ajustar este estore agora”.</p>
+      <ul>
+        <li><strong>Primário:</strong> um estore de cada vez</li>
+        <li><strong>Secundário:</strong> todos, posições exatas</li>
+        <li>Master “Casa inteira” + anel de estado</li>
+        <li>Cenários e automações em segundo plano</li>
+      </ul>
+      <div class="preview">
+        <iframe src="a-painel.html" title="Pré-visualização do Painel" loading="lazy"></iframe>
+        <span class="hint">Pré-visualização · abre para interagir</span>
+      </div>
+      <div class="cta">
+        <a href="a-painel.html">Abrir painel →</a>
+        <a class="ghost" href="#notas">Porquê</a>
+      </div>
+    </article>
+
+    <article class="option">
+      <span class="tag b"><b>B</b> Intenções</span>
+      <h2>Casa</h2>
+      <p>Primeiro a intenção, depois o detalhe. Cenas grandes, estado agregado e automações visíveis; as divisões abrem para controlo fino. Otimizado para “quero a casa assim”.</p>
+      <ul>
+        <li><strong>Primário:</strong> cenas e todos ao mesmo tempo</li>
+        <li><strong>Secundário:</strong> horários e posições</li>
+        <li>Herói com estado médio da casa</li>
+        <li>Divisões colapsadas com mini-barras</li>
+      </ul>
+      <div class="preview">
+        <iframe src="b-rotinas.html" title="Pré-visualização da Casa" loading="lazy"></iframe>
+        <span class="hint">Pré-visualização · abre para interagir</span>
+      </div>
+      <div class="cta">
+        <a href="b-rotinas.html">Abrir casa →</a>
+        <a class="ghost" href="#notas">Porquê</a>
+      </div>
+    </article>
+  </main>
+
+  <section class="note" id="notas">
+    <strong>O que está simulado.</strong> Todos os movimentos são locais; o rodapé de cada protótipo mostra o comando Shelly correspondente (<code>Shelly.Cover.Open</code>, <code>.Close</code>, <code>.Stop</code>, <code>.GoToPosition</code>). Convenção: <code>0% = fechado</code>, <code>100% = aberto</code>. Sem contas, sem rede, sem dados reais. O próximo passo é ligar ao JSON-RPC e testar os dois fluxos com 5 utilizadores.
+  </section>
+
+  <footer>
+    <span>Protótipos: <a href="a-painel.html">Painel</a> · <a href="b-rotinas.html">Casa</a> · <a href="docs/ux-brief.md">UX brief</a> · <a href="docs/ux-flows.md">Fluxos</a></span>
+    <span>Software Factory · nov 2026</span>
+  </footer>
+</div>
+</body>
+</html>

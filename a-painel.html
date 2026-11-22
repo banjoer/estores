@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<title>Estores — Painel direto</title>
+<style>
+  :root{
+    --bg:#0b0c0f; --card:#15181e; --card2:#1b1f27; --line:#262b34;
+    --text:#f4f5f7; --muted:#9aa1ad; --dim:#6f7783;
+    --amber:#f3b45c; --amber2:#ffd7a0; --green:#79d3a8; --red:#e0707a;
+    --r:22px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;padding:0 0 40px;min-height:100vh;color:var(--text);
+    font-family:ui-sans-serif,-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;
+    font-size:16px;line-height:1.35;
+    background:
+      radial-gradient(900px 480px at 50% -8%,rgba(243,180,92,.10),transparent 62%),
+      radial-gradient(700px 400px at 110% 30%,rgba(121,211,168,.05),transparent 70%),
+      var(--bg);
+  }
+  .shell{max-width:460px;margin:0 auto;padding:18px 16px 0}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 18px}
+  .eyebrow{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:2px 0 0;font-size:30px;letter-spacing:-.03em;font-weight:700}
+  .status{
+    display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;
+    border:1px solid var(--line);border-radius:999px;background:#12151b;
+    color:var(--muted);font:inherit;font-size:12px;cursor:pointer;
+  }
+  .status .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(121,211,168,.12)}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:var(--r);padding:18px;
+  }
+  .master{position:relative;overflow:hidden}
+  .master::after{
+    content:"";position:absolute;right:-70px;top:-110px;width:260px;height:260px;
+    background:radial-gradient(circle,rgba(243,180,92,.16),transparent 68%);pointer-events:none;
+  }
+  .master-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative}
+  .label{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .agg{margin:4px 0 0;font-size:21px;font-weight:650;letter-spacing:-.02em}
+  .ring{
+    --p:50;flex:0 0 auto;width:66px;height:66px;border-radius:50%;
+    background:conic-gradient(var(--amber) calc(var(--p)*1%),rgba(255,255,255,.09) 0);
+    display:grid;place-items:center;
+  }
+  .ring::after{
+    content:attr(data-label);width:52px;height:52px;border-radius:50%;background:#12141a;
+    display:grid;place-items:center;font-size:12px;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .global-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .global-actions button{
+    min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card2);
+    color:var(--text);font:inherit;font-weight:600;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  }
+  .global-actions button span{font-size:11px;color:var(--muted);font-weight:500}
+  .global-actions .open{border-color:rgba(243,180,92,.35);background:rgba(243,180,92,.12);color:var(--amber2)}
+  .global-actions .close{border-color:rgba(224,112,122,.24);color:#f0a3aa}
+  .scenes{display:flex;gap:8px;overflow-x:auto;margin:14px -4px -2px;padding:0 4px 2px;scrollbar-width:none}
+  .scenes::-webkit-scrollbar{display:none}
+  .scene{
+    flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+  }
+  .scene:active,.scene.on{background:rgba(243,180,92,.14);border-color:rgba(243,180,92,.4);color:var(--amber2)}
+  details.schedule{margin-top:12px;padding:4px 16px}
+  details.schedule summary{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:52px;cursor:pointer;list-style:none;font-size:13px;color:var(--muted);
+  }
+  summary::-webkit-details-marker{display:none}
+  summary strong{color:var(--text);font-size:14px;font-weight:600}
+  summary .chev{transition:transform .2s;color:var(--dim)}
+  details[open] summary .chev{transform:rotate(180deg)}
+  .sched{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .sched time{min-width:50px;font-size:13px;color:var(--amber);font-variant-numeric:tabular-nums}
+  .sched .txt{flex:1;min-width:0}
+  .sched p{margin:0;font-size:13.5px}
+  .sched small{display:block;margin-top:1px;font-size:11.5px;color:var(--dim)}
+  .switch{
+    position:relative;flex:0 0 auto;width:44px;height:26px;border:0;border-radius:99px;
+    background:#2a2f39;cursor:pointer;transition:background .18s;
+  }
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#8b929e;transition:transform .18s,background .18s;
+  }
+  .switch[aria-checked="true"]{background:rgba(243,180,92,.3)}
+  .switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--amber)}
+  .room{margin-top:26px}
+  .room-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px 10px}
+  .room-head h2{margin:0;font-size:15px;font-weight:600}
+  .room-head span{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .blinds{display:flex;flex-direction:column;gap:10px}
+  .blind{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px}
+  .bhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .bname h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .bname p{margin:3px 0 0;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+  .bpos{text-align:right;flex:0 0 auto}
+  .bpos .num{font-size:25px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .bpos .sign{font-size:12px;color:var(--muted);margin-left:1px}
+  .bstate{display:block;margin-top:-2px;font-size:11px;color:var(--muted)}
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;
+    margin:7px 0 2px;background:transparent;cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:6px;border-radius:99px;
+    background:linear-gradient(to right,var(--amber) calc(var(--p,50)*1%),#262b34 0);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;
+    background:#fff;border:4px solid #171a20;box-shadow:0 0 0 1px var(--line);
+  }
+  input[type="range"]::-moz-range-track{height:6px;border-radius:99px;background:#262b34}
+  input[type="range"]::-moz-range-progress{height:6px;border-radius:99px;background:var(--amber)}
+  input[type="range"]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid #171a20;
+  }
+  .bactions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .bactions button{
+    min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+    color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .bactions button:active{transform:scale(.98)}
+  .bactions .up{color:var(--amber2)}
+  .bactions .down{color:#f0a3aa}
+  .dev{margin:26px auto 0;max-width:460px;padding:0 16px;color:var(--dim);font-size:11px}
+  .dev-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .dev-head span{letter-spacing:.1em;text-transform:uppercase}
+  .dev code{
+    display:block;margin-top:6px;padding:10px 12px;min-height:38px;border-radius:10px;
+    border:1px solid var(--line);background:#0e1014;color:#8fa0b5;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:24px;z-index:50;padding:10px 16px;border-radius:999px;
+    background:#e9eaee;color:#12141a;font-size:13px;font-weight:600;
+    opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:.2s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .proto{display:inline-block;margin-top:6px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-size:10px;letter-spacing:.08em;color:var(--dim)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Casa · Shelly</p>
+      <h1>Estores</h1>
+      <span class="proto">Protótipo · dados simulados</span>
+    </div>
+    <button class="status" id="conn" aria-label="Estado da ligação"><span class="dot"></span>Ligado</button>
+  </header>
+
+  <main>
+    <section class="card master" aria-labelledby="masterTitle">
+      <div class="master-top">
+        <div>
+          <p class="label" id="masterTitle">Casa inteira</p>
+          <p class="agg" id="agg">—</p>
+        </div>
+        <div class="ring" id="ring" data-label="0%" aria-hidden="true"></div>
+      </div>
+      <div class="global-actions">
+        <button class="open" data-global="open">▲<span>Abrir tudo</span></button>
+        <button data-global="stop">■<span>Parar</span></button>
+        <button class="close" data-global="close">▼<span>Fechar tudo</span></button>
+      </div>
+      <div class="scenes" role="group" aria-label="Cenários">
+        <button class="scene" data-scene="manha">☀️ Manhã</button>
+        <button class="scene" data-scene="cinema">🎬 Cinema</button>
+        <button class="scene" data-scene="noite">🌙 Noite</button>
+      </div>
+    </section>
+
+    <details class="card schedule">
+      <summary><span><strong>Automações</strong> · 2 ativas</span><span class="chev">▾</span></summary>
+      <div class="sched">
+        <time>07:29</time>
+        <div class="txt"><p>Nascer do sol</p><small>Abrir Cozinha e Escritório</small></div>
+        <button class="switch" role="switch" aria-checked="true" aria-label="Nascer do sol ativa"></button>
+      </div>
+      <div class="sched">
+        <time>17:42</time>
+        <div class="txt"><p>Pôr do sol</p><small>Fechar Sala e Quarto</small></div>
+        <button class="switch" role="switch" aria-checked="true" aria-label="Pôr do sol ativa"></button>
+      </div>
+    </details>
+
+    <div id="rooms"></div>
+  </main>
+
+  <div class="dev">
+    <div class="dev-head"><span>Shelly JSON-RPC · simulado</span><button class="status" id="copyLog" style="min-height:32px;padding:0 10px;font-size:11px">Copiar</button></div>
+    <code id="rpc">à espera de um comando…</code>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ROOMS = [
+    {name:"Sala", blinds:[
+      {id:"sala-pequena", name:"Sacada pequena", device:1, channel:0, pos:60},
+      {id:"sala-grande", name:"Sacada grande", device:1, channel:1, pos:35},
+      {id:"sala-estore", name:"Estore pequeno", device:1, channel:2, pos:100}
+    ]},
+    {name:"Quarto", blinds:[
+      {id:"quarto-janela", name:"Janela", device:2, channel:0, pos:0},
+      {id:"quarto-varanda", name:"Varanda", device:2, channel:1, pos:0}
+    ]},
+    {name:"Cozinha", blinds:[
+      {id:"cozinha-janela", name:"Janela", device:3, channel:0, pos:100},
+      {id:"cozinha-porta", name:"Porta", device:3, channel:1, pos:0}
+    ]},
+    {name:"Escritório", blinds:[
+      {id:"escritorio", name:"Janela", device:4, channel:0, pos:45}
+    ]},
+    {name:"Corredor", blinds:[
+      {id:"corredor", name:"Topo", device:5, channel:0, pos:0}
+    ]}
+  ];
+
+  const SCENES = {
+    manha:{label:"Manhã", targets:{sala:100, quarto:100, cozinha:100, escritorio:100, corredor:0}},
+    cinema:{label:"Cinema", targets:{sala:15, quarto:0, cozinha:0, escritorio:0, corredor:0}},
+    noite:{label:"Noite", targets:{sala:0, quarto:0, cozinha:0, escritorio:0, corredor:0}}
+  };
+
+  const byId = new Map();
+  const timers = new Map();
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const roomsEl = document.getElementById("rooms");
+  const aggEl = document.getElementById("agg");
+  const ringEl = document.getElementById("ring");
+  const rpcEl = document.getElementById("rpc");
+  const toastEl = document.getElementById("toast");
+  let toastTimer = 0;
+
+  const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+
+  function stateLabel(b){
+    if (b.target > b.pos) return "a subir";
+    if (b.target < b.pos) return "a descer";
+    if (b.pos === 0) return "fechado";
+    if (b.pos === 100) return "aberto";
+    return b.pos + "% aberto";
+  }
+
+  function rpc(b, method, extra){
+    const payload = {id:b.device, channel:b.channel, ...extra};
+    rpcEl.textContent = "Shelly.Cover." + method + " " + JSON.stringify(payload);
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
+  }
+
+  function card(b){
+    const art = document.createElement("article");
+    art.className = "blind";
+    art.dataset.id = b.id;
+    art.innerHTML =
+      '<div class="bhead">' +
+        '<div class="bname"><h3></h3><p class="roomtag"></p></div>' +
+        '<div class="bpos"><span class="num"></span><span class="sign">%</span><span class="bstate"></span></div>' +
+      '</div>' +
+      '<input type="range" min="0" max="100" step="1" aria-label="Posição">' +
+      '<div class="bactions">' +
+        '<button class="up" data-act="open" aria-label="Abrir">▲ <span>Abrir</span></button>' +
+        '<button data-act="stop" aria-label="Parar">■ <span>Parar</span></button>' +
+        '<button class="down" data-act="close" aria-label="Fechar">▼ <span>Fechar</span></button>' +
+      '</div>';
+    art.querySelector("h3").textContent = b.name;
+    art.querySelector(".roomtag").textContent = b.room;
+    const slider = art.querySelector("input");
+    slider.value = b.pos;
+    slider.style.setProperty("--p", b.pos);
+    return art;
+  }
+
+  ROOMS.forEach(room => {
+    const section = document.createElement("section");
+    section.className = "room";
+    section.dataset.room = room.name;
+    section.innerHTML = '<div class="room-head"><h2></h2><span class="roomagg"></span></div><div class="blinds"></div>';
+    section.querySelector("h2").textContent = room.name;
+    const list = section.querySelector(".blinds");
+    room.blinds.forEach(b => {
+      b.room = room.name;
+      byId.set(b.id, b);
+      list.appendChild(card(b));
+    });
+    roomsEl.appendChild(section);
+  });
+
+  function updateBlind(b){
+    const el = document.querySelector('.blind[data-id="' + b.id + '"]');
+    if (!el) return;
+    const slider = el.querySelector("input");
+    el.querySelector(".num").textContent = b.pos;
+    el.querySelector(".bstate").textContent = stateLabel(b);
+    if (document.activeElement !== slider) slider.value = b.pos;
+    slider.style.setProperty("--p", b.pos);
+  }
+
+  function updateAggregates(){
+    let sum = 0, count = 0, open = 0;
+    byId.forEach(b => { sum += b.pos; count++; if (b.pos > 0) open++; });
+    const avg = Math.round(sum / count);
+    aggEl.textContent = open + " de " + count + " abertos";
+    ringEl.style.setProperty("--p", avg);
+    ringEl.dataset.label = avg + "%";
+    ROOMS.forEach(room => {
+      const section = document.querySelector('.room[data-room="' + room.name + '"]');
+      if (!section) return;
+      let rs = 0, ro = 0;
+      room.blinds.forEach(b => { rs += b.pos; if (b.pos > 0) ro++; });
+      const ravg = Math.round(rs / room.blinds.length);
+      section.querySelector(".roomagg").textContent = ro + "/" + room.blinds.length + " abertos · " + ravg + "%";
+    });
+  }
+
+  function renderAll(){
+    byId.forEach(updateBlind);
+    updateAggregates();
+  }
+
+  function step(b){
+    if (b.pos === b.target) {
+      clearInterval(timers.get(b.id));
+      timers.delete(b.id);
+      updateBlind(b);
+      updateAggregates();
+      return;
+    }
+    const dir = b.target > b.pos ? 1 : -1;
+    b.pos = clamp(b.pos + dir * 4);
+    if ((dir > 0 && b.pos > b.target) || (dir < 0 && b.pos < b.target)) b.pos = b.target;
+    updateBlind(b);
+    updateAggregates();
+    if (b.pos === b.target) {
+      clearInterval(timers.get(b.id));
+      timers.delete(b.id);
+    }
+  }
+
+  function setTarget(b, target, opts){
+    opts = opts || {};
+    b.target = clamp(target);
+    clearInterval(timers.get(b.id));
+    timers.delete(b.id);
+    if (reduce || opts.instant || b.target === b.pos) {
+      b.pos = b.target;
+      updateBlind(b);
+      updateAggregates();
+    } else {
+      timers.set(b.id, setInterval(() => step(b), 80));
+    }
+  }
+
+  document.addEventListener("click", ev => {
+    const actBtn = ev.target.closest("[data-act]");
+    if (actBtn) {
+      const art = actBtn.closest(".blind");
+      const b = byId.get(art.dataset.id);
+      const act = actBtn.dataset.act;
+      if (act === "open") { rpc(b, "Open", {}); setTarget(b, 100); toast(b.name + " · a abrir"); }
+      if (act === "close") { rpc(b, "Close", {}); setTarget(b, 0); toast(b.name + " · a fechar"); }
+      if (act === "stop") { rpc(b, "Stop", {}); setTarget(b, b.pos, {instant:true}); toast(b.name + " · parado em " + b.pos + "%"); }
+      return;
+    }
+
+    const globalBtn = ev.target.closest("[data-global]");
+    if (globalBtn) {
+      const act = globalBtn.dataset.global;
+      const list = Array.from(byId.values());
+      if (act === "open") {
+        rpcEl.textContent = "Shelly.Cover.Open " + JSON.stringify({group:"casa", devices:9});
+        list.forEach(b => setTarget(b, 100));
+        toast("A abrir os 9 estores");
+      }
+      if (act === "close") {
+        rpcEl.textContent = "Shelly.Cover.Close " + JSON.stringify({group:"casa", devices:9});
+        list.forEach(b => setTarget(b, 0));
+        toast("A fechar os 9 estores");
+      }
+      if (act === "stop") {
+        rpcEl.textContent = "Shelly.Cover.Stop " + JSON.stringify({group:"casa", devices:9});
+        list.forEach(b => setTarget(b, b.pos, {instant:true}));
+        toast("Todos parados");
+      }
+      return;
+    }
+
+    const sceneBtn = ev.target.closest("[data-scene]");
+    if (sceneBtn) {
+      const scene = SCENES[sceneBtn.dataset.scene];
+      Object.entries(scene.targets).forEach(([roomName, target]) => {
+        ROOMS.filter(r => r.name === roomName).forEach(r => r.blinds.forEach(b => setTarget(b, target)));
+      });
+      rpcEl.textContent = "Shelly.Cover.GoToPosition " + JSON.stringify({scene:sceneBtn.dataset.scene, rooms:scene.targets});
+      document.querySelectorAll(".scene").forEach(el => el.classList.remove("on"));
+      sceneBtn.classList.add("on");
+      toast("Cenário " + scene.label + " aplicado");
+      return;
+    }
+
+    const sw = ev.target.closest(".switch");
+    if (sw) {
+      const on = sw.getAttribute("aria-checked") === "true";
+      sw.setAttribute("aria-checked", String(!on));
+      toast((sw.getAttribute("aria-label") || "Automação") + (on ? " desligada" : " ligada"));
+      return;
+    }
+
+    if (ev.target.closest("#conn")) {
+      toast("Shelly local · simulado");
+      return;
+    }
+    if (ev.target.closest("#copyLog")) {
+      navigator.clipboard.writeText(rpcEl.textContent).then(() => toast("Comando copiado")).catch(() => {});
+    }
+  });
+
+  document.addEventListener("input", ev => {
+    if (ev.target.matches('.blind input[type="range"]')) {
+      const art = ev.target.closest(".blind");
+      const b = byId.get(art.dataset.id);
+      clearInterval(timers.get(b.id));
+      timers.delete(b.id);
+      b.pos = Number(ev.target.value);
+      b.target = b.pos;
+      ev.target.style.setProperty("--p", b.pos);
+      updateBlind(b);
+      updateAggregates();
+    }
+  });
+
+  document.addEventListener("change", ev => {
+    if (ev.target.matches('.blind input[type="range"]')) {
+      const art = ev.target.closest(".blind");
+      const b = byId.get(art.dataset.id);
+      rpc(b, "GoToPosition", {pos:b.pos});
+      toast(b.name + " · " + b.pos + "%");
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
