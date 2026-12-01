@@ -155,6 +155,7 @@
   .proto{display:inline-block;margin-top:6px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-size:10px;letter-spacing:.08em;color:var(--dim)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+  <link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
 <div class="shell">
@@ -162,9 +163,12 @@
     <div>
       <p class="eyebrow">Casa · Shelly</p>
       <h1>Estores</h1>
-      <span class="proto">Protótipo · dados simulados</span>
+      <span class="proto">Protótipo funcional · Shelly</span>
     </div>
-    <button class="status" id="conn" aria-label="Estado da ligação"><span class="dot"></span>Ligado</button>
+    <div class="hactions">
+      <button class="modechip" id="modeBtn" type="button" aria-label="Modo de comandos"><span class="dot"></span><span id="modeLabel">Real</span></button>
+      <button class="iconbtn" id="settingsBtn" type="button" aria-label="Gerir dispositivos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
   </header>
 
   <main>
@@ -212,262 +216,10 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(function(){
-  "use strict";
+<dialog id="settings" class="sheet" aria-label="Dispositivos"></dialog>
 
-  const ROOMS = [
-    {name:"Sala", blinds:[
-      {id:"sala-pequena", name:"Sacada pequena", device:1, channel:0, pos:60},
-      {id:"sala-grande", name:"Sacada grande", device:1, channel:1, pos:35},
-      {id:"sala-estore", name:"Estore pequeno", device:1, channel:2, pos:100}
-    ]},
-    {name:"Quarto", blinds:[
-      {id:"quarto-janela", name:"Janela", device:2, channel:0, pos:0},
-      {id:"quarto-varanda", name:"Varanda", device:2, channel:1, pos:0}
-    ]},
-    {name:"Cozinha", blinds:[
-      {id:"cozinha-janela", name:"Janela", device:3, channel:0, pos:100},
-      {id:"cozinha-porta", name:"Porta", device:3, channel:1, pos:0}
-    ]},
-    {name:"Escritório", blinds:[
-      {id:"escritorio", name:"Janela", device:4, channel:0, pos:45}
-    ]},
-    {name:"Corredor", blinds:[
-      {id:"corredor", name:"Topo", device:5, channel:0, pos:0}
-    ]}
-  ];
-
-  const SCENES = {
-    manha:{label:"Manhã", targets:{sala:100, quarto:100, cozinha:100, escritorio:100, corredor:0}},
-    cinema:{label:"Cinema", targets:{sala:15, quarto:0, cozinha:0, escritorio:0, corredor:0}},
-    noite:{label:"Noite", targets:{sala:0, quarto:0, cozinha:0, escritorio:0, corredor:0}}
-  };
-
-  const byId = new Map();
-  const timers = new Map();
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const roomsEl = document.getElementById("rooms");
-  const aggEl = document.getElementById("agg");
-  const ringEl = document.getElementById("ring");
-  const rpcEl = document.getElementById("rpc");
-  const toastEl = document.getElementById("toast");
-  let toastTimer = 0;
-
-  const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
-
-  function stateLabel(b){
-    if (b.target > b.pos) return "a subir";
-    if (b.target < b.pos) return "a descer";
-    if (b.pos === 0) return "fechado";
-    if (b.pos === 100) return "aberto";
-    return b.pos + "% aberto";
-  }
-
-  function rpc(b, method, extra){
-    const payload = {id:b.device, channel:b.channel, ...extra};
-    rpcEl.textContent = "Shelly.Cover." + method + " " + JSON.stringify(payload);
-  }
-
-  function toast(msg){
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
-  }
-
-  function card(b){
-    const art = document.createElement("article");
-    art.className = "blind";
-    art.dataset.id = b.id;
-    art.innerHTML =
-      '<div class="bhead">' +
-        '<div class="bname"><h3></h3><p class="roomtag"></p></div>' +
-        '<div class="bpos"><span class="num"></span><span class="sign">%</span><span class="bstate"></span></div>' +
-      '</div>' +
-      '<input type="range" min="0" max="100" step="1" aria-label="Posição">' +
-      '<div class="bactions">' +
-        '<button class="up" data-act="open" aria-label="Abrir">▲ <span>Abrir</span></button>' +
-        '<button data-act="stop" aria-label="Parar">■ <span>Parar</span></button>' +
-        '<button class="down" data-act="close" aria-label="Fechar">▼ <span>Fechar</span></button>' +
-      '</div>';
-    art.querySelector("h3").textContent = b.name;
-    art.querySelector(".roomtag").textContent = b.room;
-    const slider = art.querySelector("input");
-    slider.value = b.pos;
-    slider.style.setProperty("--p", b.pos);
-    return art;
-  }
-
-  ROOMS.forEach(room => {
-    const section = document.createElement("section");
-    section.className = "room";
-    section.dataset.room = room.name;
-    section.innerHTML = '<div class="room-head"><h2></h2><span class="roomagg"></span></div><div class="blinds"></div>';
-    section.querySelector("h2").textContent = room.name;
-    const list = section.querySelector(".blinds");
-    room.blinds.forEach(b => {
-      b.room = room.name;
-      byId.set(b.id, b);
-      list.appendChild(card(b));
-    });
-    roomsEl.appendChild(section);
-  });
-
-  function updateBlind(b){
-    const el = document.querySelector('.blind[data-id="' + b.id + '"]');
-    if (!el) return;
-    const slider = el.querySelector("input");
-    el.querySelector(".num").textContent = b.pos;
-    el.querySelector(".bstate").textContent = stateLabel(b);
-    if (document.activeElement !== slider) slider.value = b.pos;
-    slider.style.setProperty("--p", b.pos);
-  }
-
-  function updateAggregates(){
-    let sum = 0, count = 0, open = 0;
-    byId.forEach(b => { sum += b.pos; count++; if (b.pos > 0) open++; });
-    const avg = Math.round(sum / count);
-    aggEl.textContent = open + " de " + count + " abertos";
-    ringEl.style.setProperty("--p", avg);
-    ringEl.dataset.label = avg + "%";
-    ROOMS.forEach(room => {
-      const section = document.querySelector('.room[data-room="' + room.name + '"]');
-      if (!section) return;
-      let rs = 0, ro = 0;
-      room.blinds.forEach(b => { rs += b.pos; if (b.pos > 0) ro++; });
-      const ravg = Math.round(rs / room.blinds.length);
-      section.querySelector(".roomagg").textContent = ro + "/" + room.blinds.length + " abertos · " + ravg + "%";
-    });
-  }
-
-  function renderAll(){
-    byId.forEach(updateBlind);
-    updateAggregates();
-  }
-
-  function step(b){
-    if (b.pos === b.target) {
-      clearInterval(timers.get(b.id));
-      timers.delete(b.id);
-      updateBlind(b);
-      updateAggregates();
-      return;
-    }
-    const dir = b.target > b.pos ? 1 : -1;
-    b.pos = clamp(b.pos + dir * 4);
-    if ((dir > 0 && b.pos > b.target) || (dir < 0 && b.pos < b.target)) b.pos = b.target;
-    updateBlind(b);
-    updateAggregates();
-    if (b.pos === b.target) {
-      clearInterval(timers.get(b.id));
-      timers.delete(b.id);
-    }
-  }
-
-  function setTarget(b, target, opts){
-    opts = opts || {};
-    b.target = clamp(target);
-    clearInterval(timers.get(b.id));
-    timers.delete(b.id);
-    if (reduce || opts.instant || b.target === b.pos) {
-      b.pos = b.target;
-      updateBlind(b);
-      updateAggregates();
-    } else {
-      timers.set(b.id, setInterval(() => step(b), 80));
-    }
-  }
-
-  document.addEventListener("click", ev => {
-    const actBtn = ev.target.closest("[data-act]");
-    if (actBtn) {
-      const art = actBtn.closest(".blind");
-      const b = byId.get(art.dataset.id);
-      const act = actBtn.dataset.act;
-      if (act === "open") { rpc(b, "Open", {}); setTarget(b, 100); toast(b.name + " · a abrir"); }
-      if (act === "close") { rpc(b, "Close", {}); setTarget(b, 0); toast(b.name + " · a fechar"); }
-      if (act === "stop") { rpc(b, "Stop", {}); setTarget(b, b.pos, {instant:true}); toast(b.name + " · parado em " + b.pos + "%"); }
-      return;
-    }
-
-    const globalBtn = ev.target.closest("[data-global]");
-    if (globalBtn) {
-      const act = globalBtn.dataset.global;
-      const list = Array.from(byId.values());
-      if (act === "open") {
-        rpcEl.textContent = "Shelly.Cover.Open " + JSON.stringify({group:"casa", devices:9});
-        list.forEach(b => setTarget(b, 100));
-        toast("A abrir os 9 estores");
-      }
-      if (act === "close") {
-        rpcEl.textContent = "Shelly.Cover.Close " + JSON.stringify({group:"casa", devices:9});
-        list.forEach(b => setTarget(b, 0));
-        toast("A fechar os 9 estores");
-      }
-      if (act === "stop") {
-        rpcEl.textContent = "Shelly.Cover.Stop " + JSON.stringify({group:"casa", devices:9});
-        list.forEach(b => setTarget(b, b.pos, {instant:true}));
-        toast("Todos parados");
-      }
-      return;
-    }
-
-    const sceneBtn = ev.target.closest("[data-scene]");
-    if (sceneBtn) {
-      const scene = SCENES[sceneBtn.dataset.scene];
-      Object.entries(scene.targets).forEach(([roomName, target]) => {
-        ROOMS.filter(r => r.name === roomName).forEach(r => r.blinds.forEach(b => setTarget(b, target)));
-      });
-      rpcEl.textContent = "Shelly.Cover.GoToPosition " + JSON.stringify({scene:sceneBtn.dataset.scene, rooms:scene.targets});
-      document.querySelectorAll(".scene").forEach(el => el.classList.remove("on"));
-      sceneBtn.classList.add("on");
-      toast("Cenário " + scene.label + " aplicado");
-      return;
-    }
-
-    const sw = ev.target.closest(".switch");
-    if (sw) {
-      const on = sw.getAttribute("aria-checked") === "true";
-      sw.setAttribute("aria-checked", String(!on));
-      toast((sw.getAttribute("aria-label") || "Automação") + (on ? " desligada" : " ligada"));
-      return;
-    }
-
-    if (ev.target.closest("#conn")) {
-      toast("Shelly local · simulado");
-      return;
-    }
-    if (ev.target.closest("#copyLog")) {
-      navigator.clipboard.writeText(rpcEl.textContent).then(() => toast("Comando copiado")).catch(() => {});
-    }
-  });
-
-  document.addEventListener("input", ev => {
-    if (ev.target.matches('.blind input[type="range"]')) {
-      const art = ev.target.closest(".blind");
-      const b = byId.get(art.dataset.id);
-      clearInterval(timers.get(b.id));
-      timers.delete(b.id);
-      b.pos = Number(ev.target.value);
-      b.target = b.pos;
-      ev.target.style.setProperty("--p", b.pos);
-      updateBlind(b);
-      updateAggregates();
-    }
-  });
-
-  document.addEventListener("change", ev => {
-    if (ev.target.matches('.blind input[type="range"]')) {
-      const art = ev.target.closest(".blind");
-      const b = byId.get(art.dataset.id);
-      rpc(b, "GoToPosition", {pos:b.pos});
-      toast(b.name + " · " + b.pos + "%");
-    }
-  });
-
-  renderAll();
-})();
-</script>
+<script src="js/estores-core.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/page-a.js"></script>
 </body>
 </html>

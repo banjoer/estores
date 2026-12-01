@@ -57,13 +57,14 @@
   <header>
     <p class="eyebrow">Software Factory · UX spike</p>
     <h1>Estores,<br>duas direções.</h1>
-    <p class="lede">9 estores, 5 divisões, telemóvel na mão, dark mode. Duas arquiteturas de interação distintas — não duas skins. Ambas simulam os comandos que depois mapeiam para Shelly JSON-RPC.</p>
+    <p class="lede">9 estores, 5 divisões, telemóvel na mão, dark mode. Duas arquiteturas de interação distintas — não duas skins. Ambas gerem dispositivos em localStorage e enviam comandos reais aos Shelly quando servidas por HTTP; em HTTPS entram em modo demo.</p>
     <div class="meta">
       <span class="pill">9 estores · 5 divisões</span>
       <span class="pill">Dark mode</span>
       <span class="pill">Mobile-first</span>
       <span class="pill">HTML puro</span>
-      <span class="pill">Comandos simulados</span>
+      <span class="pill">Shelly JSON-RPC</span>
+      <span class="pill">localStorage</span>
     </div>
   </header>
 
@@ -110,11 +111,11 @@
   </main>
 
   <section class="note" id="notas">
-    <strong>O que está simulado.</strong> Todos os movimentos são locais; o rodapé de cada protótipo mostra o comando Shelly correspondente (<code>Shelly.Cover.Open</code>, <code>.Close</code>, <code>.Stop</code>, <code>.GoToPosition</code>). Convenção: <code>0% = fechado</code>, <code>100% = aberto</code>. Sem contas, sem rede, sem dados reais. O próximo passo é ligar ao JSON-RPC e testar os dois fluxos com 5 utilizadores.
+    <strong>Como funciona.</strong> A engrenagem abre a gestão de dispositivos: adicionar, editar e remover estores com nome, divisão, IP e canal; tudo fica em <code>localStorage</code>. Cada botão envia <code>GET http://&lt;ip&gt;/rpc/Cover.Open|Close|Stop|GoToPosition</code>. Como o GitHub Pages é HTTPS, os pedidos para IPs locais são bloqueados e a app arranca em demo; para comandos reais serve a pasta por HTTP na rede local (<code>python3 -m http.server 8080</code>). Convenção: <code>0% = fechado</code>, <code>100% = aberto</code>.
   </section>
 
   <footer>
-    <span>Protótipos: <a href="a-painel.html">Painel</a> · <a href="b-rotinas.html">Casa</a> · <a href="docs/ux-brief.md">UX brief</a> · <a href="docs/ux-flows.md">Fluxos</a></span>
+    <span>Protótipos: <a href="a-painel.html">Painel</a> · <a href="b-rotinas.html">Casa</a> · <a href="docs/ux-brief.md">UX brief</a> · <a href="docs/ux-flows.md">Fluxos</a> · <a href="docs/devices.md">Dispositivos</a></span>
     <span>Software Factory · nov 2026</span>
   </footer>
 </div>
