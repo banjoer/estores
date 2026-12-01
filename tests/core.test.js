@@ -53,4 +53,11 @@ eq(n.channel, 15, "channel clamps");
 eq(n.pos, 100, "pos clamps");
 eq(typeof n.id, "string", "id generated");
 
-console.log("core.test.js: 20 assertions passed");
+// Home preset: 4 stores, same IP, distinct channels
+const home = E.cloneHome();
+eq(home.length, 4, "home has 4 stores");
+eq(new Set(home.map(d => d.ip)).size, 1, "home shares one IP");
+eq(home.map(d => d.channel), [0, 1, 2, 3], "home channels are 0-3");
+eq(home.map(d => d.room), ["Sala", "Quarto Júlia", "Quarto Pais", "Cozinha"], "home rooms");
+
+console.log("core.test.js: " + 24 + " assertions passed");

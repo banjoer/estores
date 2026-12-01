@@ -45,8 +45,9 @@
           '<button class="btn danger" type="button" id="delBtn">Eliminar estore</button>' +
         '</form>' +
         '<div class="sheet-actions" id="sheetActions">' +
-          '<button class="btn primary" type="button" id="addBtn">Adicionar estore</button>' +
+          '<button class="btn primary span2" type="button" id="addBtn">Adicionar estore</button>' +
           '<button class="btn ghost" type="button" id="resetBtn">Repor demo</button>' +
+          '<button class="btn ghost" type="button" id="resetHomeBtn">Repor casa</button>' +
         '</div>' +
       '</div>';
 
@@ -194,6 +195,15 @@
       if (typeof opts.onChange === "function") opts.onChange(db);
       showList();
       toast("Demo reposto");
+    });
+
+    dlg.querySelector("#resetHomeBtn").addEventListener("click", function () {
+      if (!window.confirm("Repor casa? Apaga os dispositivos atuais e cria 4 estores: Sala, Quarto Júlia, Quarto Pais e Cozinha, em 192.168.1.100.")) return;
+      db = { version: 1, devices: E.cloneHome() };
+      E.save(db, localStorage);
+      if (typeof opts.onChange === "function") opts.onChange(db);
+      showList();
+      toast("Casa reposta");
     });
 
     demoSwitch.addEventListener("click", function () {

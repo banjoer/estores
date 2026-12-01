@@ -43,6 +43,14 @@ dentro da app. Tudo persiste em `localStorage`; não há backend nem base de dad
 opaca, por isso a app mostra “enviado”, não “confirmado”. O estado é otimista e
 guardado localmente.
 
+## Presets de reposição
+
+- **Repor demo** — substitui tudo pelos 9 estores de demonstração (IPs
+  `192.168.1.100`–`.108`).
+- **Repor casa** — limpa tudo e cria 4 estores: Sala, Quarto Júlia, Quarto Pais
+  e Cozinha. Todos usam o mesmo IP `192.168.1.100`; os canais são 0, 1, 2 e 3,
+  porque cada estore é um canal distinto do mesmo Shelly.
+
 ## Limitações do browser
 
 - **HTTPS → HTTP local é bloqueado** (mixed content). A app deteta e entra em

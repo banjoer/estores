@@ -75,7 +75,8 @@
 .devrow .chev{color:var(--sheet-dim);font-size:16px}
 .sheet-empty{padding:18px;border:1px dashed var(--sheet-line);border-radius:14px;color:var(--sheet-dim);font-size:12.5px;text-align:center}
 
-.sheet-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}
+.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.sheet-actions .span2{grid-column:1/-1}
 .btn{
   min-height:46px;padding:0 15px;border-radius:13px;border:1px solid var(--sheet-line);
   background:transparent;color:var(--sheet-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;

@@ -17,6 +17,13 @@
     { name: "Topo", room: "Corredor", ip: "192.168.1.108", channel: 0, pos: 0 }
   ];
 
+  var HOME_DEFAULTS = [
+    { name: "Estore", room: "Sala", ip: "192.168.1.100", channel: 0, pos: 0 },
+    { name: "Estore", room: "Quarto Júlia", ip: "192.168.1.100", channel: 1, pos: 0 },
+    { name: "Estore", room: "Quarto Pais", ip: "192.168.1.100", channel: 2, pos: 0 },
+    { name: "Estore", room: "Cozinha", ip: "192.168.1.100", channel: 3, pos: 0 }
+  ];
+
   function uid() {
     return "d" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
   }
@@ -24,6 +31,12 @@
   function cloneDefaults() {
     return DEFAULTS.map(function (d, i) {
       return { id: "demo-" + i, name: d.name, room: d.room, ip: d.ip, channel: d.channel, pos: d.pos };
+    });
+  }
+
+  function cloneHome() {
+    return HOME_DEFAULTS.map(function (d, i) {
+      return { id: "home-" + i, name: d.name, room: d.room, ip: d.ip, channel: d.channel, pos: d.pos };
     });
   }
 
@@ -239,8 +252,10 @@
     DEMO_KEY: DEMO_KEY,
     ROOM_ORDER: ROOM_ORDER,
     DEFAULTS: DEFAULTS,
+    HOME_DEFAULTS: HOME_DEFAULTS,
     uid: uid,
     cloneDefaults: cloneDefaults,
+    cloneHome: cloneHome,
     validIP: validIP,
     nextIP: nextIP,
     normalize: normalize,

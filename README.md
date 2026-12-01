@@ -26,6 +26,9 @@ Abre [`index.html`](index.html) para a comparação lado a lado.
 - **Sugestão de IP** — o formulário propõe o próximo livre a partir de
   `192.168.1.100`.
 - **Mudar IP** — edita o estore na lista e guarda; os comandos seguem o novo IP.
+- **Dois presets de reposição** — **Repor demo** (9 estores) e **Repor casa**
+  (4 estores: Sala, Quarto Júlia, Quarto Pais, Cozinha; todos em
+  `192.168.1.100`, canais 0–3).
 - **Modo demo** — quando a página não está em HTTP, os botões animam e mostram o
   comando sem enviar nada. Podes forçar demo/real no painel de dispositivos.
 - **Estado local** — a posição de cada estore é guardada localmente e restaurada
